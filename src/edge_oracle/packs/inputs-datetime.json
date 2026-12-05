@@ -1,0 +1,185 @@
+{
+  "id": "inputs-datetime",
+  "name": "Dates, times and time zones",
+  "version": 1,
+  "category": "inputs",
+  "description": "Past/future, DST, leap days, time zones and inclusive boundaries.",
+  "scope": "field",
+  "field_types": [
+    "date"
+  ],
+  "cases": [
+    {
+      "id": "past-future",
+      "title": "{field} is in the past or far in the future",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "the allowed window is enforced with a clear message",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "past",
+        "future",
+        "before today",
+        "after",
+        "yesterday",
+        "in the past"
+      ],
+      "tags": [
+        "time"
+      ],
+      "examples": [
+        "yesterday",
+        "today 23:59",
+        "10 years from now",
+        "1900-01-01"
+      ],
+      "decision": true,
+      "question": "Which past/future values of the {field} are allowed?"
+    },
+    {
+      "id": "timezone",
+      "title": "{field} is evaluated in a different time zone than the {actor}'s",
+      "given": "the {actor} is in <value>",
+      "when": "the {actor} relies on the {field}",
+      "then": "values are stored in UTC, shown in the user's zone, and 'end of day' rules state which zone they use",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "time zone",
+        "timezone",
+        "utc",
+        "local time",
+        "tz"
+      ],
+      "tags": [
+        "time"
+      ],
+      "examples": [
+        "UTC+14 (Kiribati)",
+        "UTC-12",
+        "server UTC vs browser local",
+        "travelling across zones"
+      ],
+      "decision": true,
+      "question": "In which time zone is the {field} evaluated (user, account or UTC)?"
+    },
+    {
+      "id": "dst",
+      "title": "{field} falls in a daylight-saving transition",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "non-existent and repeated local times are handled deterministically",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "dst",
+        "daylight",
+        "clock change",
+        "summer time"
+      ],
+      "tags": [
+        "time"
+      ],
+      "examples": [
+        "2026-03-08 02:30 America/New_York (does not exist)",
+        "2026-11-01 01:30 America/New_York (occurs twice)"
+      ],
+      "field_name_contains": [
+        "time",
+        "schedule",
+        "start",
+        "end",
+        "deadline",
+        "due",
+        "expir"
+      ]
+    },
+    {
+      "id": "leap",
+      "title": "{field} is a leap day or month/year boundary",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "calendar arithmetic (e.g. '+1 month') gives the documented result",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "leap",
+        "february 29",
+        "feb 29",
+        "end of month",
+        "year end",
+        "new year"
+      ],
+      "tags": [
+        "time"
+      ],
+      "examples": [
+        "2028-02-29",
+        "2027-02-29 (invalid)",
+        "Jan 31 + 1 month",
+        "Dec 31 23:59 → Jan 1"
+      ]
+    },
+    {
+      "id": "format",
+      "title": "{field} is typed in an ambiguous or invalid format",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "the expected format is shown and ambiguous input is rejected or confirmed",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "format",
+        "dd/mm",
+        "mm/dd",
+        "invalid date",
+        "ambiguous"
+      ],
+      "tags": [
+        "format"
+      ],
+      "examples": [
+        "03/04/2026 (March 4 or April 3?)",
+        "2026-13-01",
+        "\"tomorrow\""
+      ]
+    },
+    {
+      "id": "exact-boundary",
+      "title": "Action happens exactly at the {field} boundary",
+      "given": "the {field} is about to pass",
+      "when": "the {actor} acts <value> the {field}",
+      "then": "inclusive/exclusive behaviour is defined and the UI, API and background jobs agree",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "exactly",
+        "boundary",
+        "midnight",
+        "at the moment",
+        "same second",
+        "expires at"
+      ],
+      "tags": [
+        "time"
+      ],
+      "examples": [
+        "1 second before",
+        "exactly at",
+        "1 second after"
+      ],
+      "decision": true,
+      "question": "Is the {field} inclusive or exclusive?",
+      "field_name_contains": [
+        "time",
+        "schedule",
+        "start",
+        "end",
+        "deadline",
+        "due",
+        "expir"
+      ]
+    }
+  ]
+}

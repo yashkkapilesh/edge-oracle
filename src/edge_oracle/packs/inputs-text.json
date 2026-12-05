@@ -1,0 +1,219 @@
+{
+  "id": "inputs-text",
+  "name": "Text input boundaries",
+  "version": 1,
+  "category": "inputs",
+  "description": "Empty, whitespace, length, unicode, injection-like and duplicate values for text-like fields.",
+  "scope": "field",
+  "field_types": [
+    "name",
+    "free_text",
+    "address",
+    "id",
+    "email",
+    "url",
+    "password",
+    "phone",
+    "country"
+  ],
+  "cases": [
+    {
+      "id": "empty",
+      "title": "{field} is empty or only whitespace",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "an inline error says the {field} is required and nothing is saved",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "empty",
+        "blank",
+        "missing",
+        "required",
+        "whitespace only",
+        "spaces only",
+        "without a"
+      ],
+      "tags": [
+        "empty"
+      ],
+      "examples": [
+        "\"\"",
+        "\"   \" (spaces only)",
+        "\"\\t\" (tab)"
+      ]
+    },
+    {
+      "id": "trim",
+      "title": "{field} has leading or trailing whitespace",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "the value is trimmed the same way on save, on lookup and on comparison",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "trim",
+        "leading",
+        "trailing",
+        "surrounding spaces",
+        "whitespace"
+      ],
+      "tags": [
+        "format"
+      ],
+      "examples": [
+        "\"  value\"",
+        "\"value  \"",
+        "\"value\\n\" (pasted with newline)"
+      ],
+      "field_types": [
+        "name",
+        "id",
+        "email",
+        "address",
+        "free_text",
+        "phone"
+      ]
+    },
+    {
+      "id": "max-length",
+      "title": "{field} at and beyond the maximum length ({max_length|255} chars)",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "the same limit is enforced in the UI, the API and the database, with a message instead of silent truncation",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "max length",
+        "maximum length",
+        "too long",
+        "characters",
+        "char limit",
+        "truncat",
+        "longer than"
+      ],
+      "tags": [
+        "length"
+      ],
+      "examples": [
+        "{max_length|255} characters",
+        "{max_length_plus|256} characters",
+        "10,000 characters (pasted)"
+      ],
+      "decision": true,
+      "question": "What is the maximum length of the {field}, and is it identical in UI, API and database?",
+      "field_types": [
+        "name",
+        "free_text",
+        "address",
+        "id",
+        "url",
+        "email"
+      ]
+    },
+    {
+      "id": "unicode",
+      "title": "{field} contains emoji, accents, CJK or right-to-left text",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "the value is stored and displayed unchanged (no mojibake) and RTL or combining characters do not break the layout",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "unicode",
+        "emoji",
+        "accent",
+        "rtl",
+        "right-to-left",
+        "arabic",
+        "chinese",
+        "utf-8",
+        "non-latin",
+        "diacritic"
+      ],
+      "tags": [
+        "unicode"
+      ],
+      "examples": [
+        "\"José Ñúñez\"",
+        "\"李小龍\"",
+        "\"محمد\"",
+        "\"🎉 Launch party\"",
+        "\"Z̷a̷l̷g̷o̷\""
+      ],
+      "field_types": [
+        "name",
+        "free_text",
+        "address"
+      ]
+    },
+    {
+      "id": "injection",
+      "title": "{field} contains markup or injection-like characters",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "the value is treated as plain text everywhere it appears (UI, emails, exports, logs) and is never executed",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "script",
+        "inject",
+        "xss",
+        "sql",
+        "html",
+        "sanitiz",
+        "escap",
+        "special character"
+      ],
+      "tags": [
+        "injection",
+        "security"
+      ],
+      "examples": [
+        "\"<script>alert(1)</script>\"",
+        "\"' OR 1=1 --\"",
+        "\"=HYPERLINK(\\\"http://x\\\")\"",
+        "\"{{7*7}}\""
+      ],
+      "field_types": [
+        "name",
+        "free_text",
+        "address",
+        "id",
+        "url",
+        "email"
+      ]
+    },
+    {
+      "id": "duplicate",
+      "title": "{field} duplicates an existing value (case or spacing variant)",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "the uniqueness rule is applied consistently and the message says what to do next",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "duplicate",
+        "already exists",
+        "already in use",
+        "already taken",
+        "unique",
+        "case-insensitive"
+      ],
+      "tags": [
+        "duplicate"
+      ],
+      "examples": [
+        "exact duplicate",
+        "same value, different case",
+        "same value with trailing space"
+      ],
+      "decision": true,
+      "question": "Must the {field} be unique, and is the comparison case-insensitive?",
+      "field_types": [
+        "id",
+        "email"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+name: Bug report
+description: Something did not work or produced a wrong result
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command you ran and the output. Please remove anything confidential from stories or code.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: edge-oracle version
+      placeholder: edge-oracle --version
+  - type: input
+    id: python
+    attributes:
+      label: Python version and OS

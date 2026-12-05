@@ -1,0 +1,183 @@
+{
+  "id": "inputs-contact",
+  "name": "Email, phone, URL and password formats",
+  "version": 1,
+  "category": "inputs",
+  "description": "Format validation for contact data, links and secrets.",
+  "scope": "field",
+  "field_types": [
+    "email"
+  ],
+  "cases": [
+    {
+      "id": "email-invalid",
+      "title": "{field} has an invalid format",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "the address is rejected with a specific, friendly message",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "invalid",
+        "malformed",
+        "not valid",
+        "wrong format",
+        "format"
+      ],
+      "tags": [
+        "format"
+      ],
+      "examples": [
+        "\"alex@\"",
+        "\"alex@@example.com\"",
+        "\"alex example.com\"",
+        "\"alex@example\""
+      ]
+    },
+    {
+      "id": "email-unusual",
+      "title": "{field} is valid but unusual",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "plus-addressing, apostrophes, subdomains and IDN are accepted and matched case-insensitively",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "plus",
+        "+test",
+        "uppercase",
+        "case-insensitive",
+        "apostrophe",
+        "idn",
+        "unusual"
+      ],
+      "tags": [
+        "format"
+      ],
+      "examples": [
+        "\"alex+test@example.com\"",
+        "\"ALEX@EXAMPLE.COM\"",
+        "\"o'neil@mail.example.co.uk\"",
+        "\"user@bücher.example\""
+      ]
+    },
+    {
+      "id": "phone-format",
+      "title": "{field} uses international or unusual formatting",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "numbers are normalised (e.g. E.164) and displayed back in a readable local format",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "international",
+        "country code",
+        "e.164",
+        "format",
+        "extension"
+      ],
+      "tags": [
+        "format"
+      ],
+      "examples": [
+        "\"+44 20 7946 0958\"",
+        "\"(555) 010-0199\"",
+        "\"0044 20 7946 0958\"",
+        "\"555-0199 ext. 12\""
+      ],
+      "field_types": [
+        "phone"
+      ]
+    },
+    {
+      "id": "url-unsafe",
+      "title": "{field} uses an unsafe scheme or points to an internal address",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "only allowed schemes (https) are accepted and server-side fetches cannot reach internal addresses",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "scheme",
+        "javascript:",
+        "invalid url",
+        "localhost",
+        "ssrf",
+        "internal"
+      ],
+      "tags": [
+        "format",
+        "security"
+      ],
+      "examples": [
+        "\"javascript:alert(1)\"",
+        "\"http://169.254.169.254/\"",
+        "\"example.com\" (no scheme)",
+        "\"https://exämple.com\""
+      ],
+      "field_types": [
+        "url"
+      ]
+    },
+    {
+      "id": "link-invalid",
+      "title": "{field} is expired, already used or tampered with",
+      "given": "the {actor} has received the {field}",
+      "when": "the {actor} opens the {field} when it is <value>",
+      "then": "a friendly page explains what happened and how to get a new one, without leaking whether the account exists",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "expired",
+        "already used",
+        "invalid link",
+        "tamper",
+        "reused",
+        "used twice"
+      ],
+      "tags": [
+        "time",
+        "security"
+      ],
+      "examples": [
+        "expired",
+        "already used",
+        "modified token",
+        "for a different account"
+      ],
+      "field_types": [
+        "url"
+      ]
+    },
+    {
+      "id": "password-policy",
+      "title": "{field} at the edges of the password policy",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "the policy is enforced consistently, long and unicode passwords work, and the value is never logged or echoed",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "password policy",
+        "weak",
+        "too short",
+        "long password",
+        "unicode password",
+        "complexity"
+      ],
+      "tags": [
+        "length",
+        "security"
+      ],
+      "examples": [
+        "\"password\"",
+        "8 spaces",
+        "128 characters",
+        "\"pässwörd🔒\""
+      ],
+      "field_types": [
+        "password"
+      ]
+    }
+  ]
+}

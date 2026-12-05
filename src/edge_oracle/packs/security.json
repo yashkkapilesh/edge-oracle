@@ -1,0 +1,131 @@
+{
+  "id": "security",
+  "name": "Security and privacy",
+  "version": 1,
+  "category": "security",
+  "description": "PII exposure, audit trail, enumeration, erasure and replay.",
+  "scope": "story",
+  "cases": [
+    {
+      "id": "pii",
+      "title": "Personal data leaks into URLs, logs, errors or analytics",
+      "given": "the {action} flow handles personal data",
+      "when": "an error occurs or analytics fire",
+      "then": "PII is masked in logs, absent from URLs and never shown in error messages",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "pii",
+        "personal data",
+        "logs",
+        "mask",
+        "privacy",
+        "gdpr",
+        "in the url"
+      ],
+      "tags": [
+        "security"
+      ]
+    },
+    {
+      "id": "audit",
+      "title": "Sensitive change is missing from the audit log",
+      "given": "the {actor} performs the {action}",
+      "when": "an admin later investigates what happened",
+      "then": "who, what, when and before/after values are recorded",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "audit",
+        "audit log",
+        "audit trail",
+        "activity log",
+        "change history"
+      ],
+      "tags": [],
+      "decision": true,
+      "question": "Does '{action} {object}' need an audit-trail entry?"
+    },
+    {
+      "id": "enumeration",
+      "title": "Responses reveal whether an account or code exists",
+      "given": "an attacker probes the {action} flow",
+      "when": "they compare responses for <value>",
+      "then": "messages and response times do not reveal which values are valid",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "enumerat",
+        "reveal",
+        "generic message",
+        "exists",
+        "does not exist"
+      ],
+      "tags": [
+        "security"
+      ],
+      "examples": [
+        "a known vs unknown email",
+        "a valid vs invalid code"
+      ],
+      "keywords_any": [
+        "email",
+        "invite",
+        "code",
+        "coupon",
+        "login",
+        "log in",
+        "sign",
+        "reset",
+        "account",
+        "voucher"
+      ]
+    },
+    {
+      "id": "erasure",
+      "title": "Data erasure after account deletion",
+      "given": "a user involved in the {action} deletes their account",
+      "when": "the {object} is viewed later",
+      "then": "personal data is erased or anonymised per policy while business records remain consistent",
+      "likelihood": 1,
+      "impact": 3,
+      "signals": [
+        "erasure",
+        "gdpr",
+        "account deletion",
+        "anonymi",
+        "retention",
+        "right to be forgotten"
+      ],
+      "tags": [],
+      "keywords_any": [
+        "account",
+        "user",
+        "member",
+        "teammate",
+        "customer",
+        "personal",
+        "profile",
+        "email"
+      ]
+    },
+    {
+      "id": "replay",
+      "title": "Request is replayed or forged (CSRF)",
+      "given": "the {actor} is signed in",
+      "when": "a malicious page or an old captured request repeats the {action}",
+      "then": "CSRF protection and one-time tokens reject the replay",
+      "likelihood": 1,
+      "impact": 3,
+      "signals": [
+        "csrf",
+        "replay",
+        "forged",
+        "cross-site"
+      ],
+      "tags": [
+        "security"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "id": "concurrency",
+  "name": "Concurrency and races",
+  "version": 1,
+  "category": "concurrency",
+  "description": "Double submit, simultaneous edits, stale data, tabs and background jobs.",
+  "scope": "story",
+  "cases": [
+    {
+      "id": "double-submit",
+      "title": "Double-click or double-submit when trying to {action} the {object}",
+      "given": "the {actor} is about to {action} the {object}",
+      "when": "the {actor} clicks submit twice quickly, or the request is retried",
+      "then": "exactly one result is created or charged: the button is disabled while pending and the server is idempotent",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "double",
+        "twice",
+        "double-click",
+        "double submit",
+        "idempot",
+        "clicks again"
+      ],
+      "tags": []
+    },
+    {
+      "id": "two-editors",
+      "title": "Two people {action} the same {object} at the same time",
+      "given": "two users have the same {object} open",
+      "when": "both submit changes within seconds",
+      "then": "the second save detects the conflict (version check) instead of silently overwriting",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "two users",
+        "concurrent",
+        "simultaneous",
+        "same time",
+        "conflict",
+        "both users"
+      ],
+      "tags": []
+    },
+    {
+      "id": "stale",
+      "title": "{actor} acts on stale data",
+      "given": "the page has been open for hours",
+      "when": "the {actor} submits after <value>",
+      "then": "the server re-validates and shows what changed before committing",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "stale",
+        "outdated",
+        "changed since",
+        "out of date",
+        "no longer available"
+      ],
+      "tags": [],
+      "examples": [
+        "the price changed",
+        "the item went out of stock",
+        "the {actor}'s permissions changed",
+        "the record was deleted"
+      ]
+    },
+    {
+      "id": "tabs",
+      "title": "Same flow open in two tabs or devices",
+      "given": "the {actor} has the flow open on two devices",
+      "when": "the {actor} completes it on one and then on the other",
+      "then": "the second attempt sees the current state instead of repeating the action",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "two tabs",
+        "multiple tabs",
+        "another tab",
+        "another device",
+        "two devices"
+      ],
+      "tags": []
+    },
+    {
+      "id": "background-race",
+      "title": "A background job runs while the {actor} tries to {action} the {object}",
+      "given": "a scheduled job (expiry, sync, cleanup) is due",
+      "when": "the job runs while the {actor} submits",
+      "then": "the job and the user action are serialised so neither overwrites the other",
+      "likelihood": 1,
+      "impact": 3,
+      "signals": [
+        "background",
+        "job",
+        "cron",
+        "scheduled",
+        "race condition"
+      ],
+      "tags": []
+    },
+    {
+      "id": "last-unit",
+      "title": "Two users claim the last available unit at the same moment",
+      "given": "only one unit is left",
+      "when": "two users submit for <value> within the same second",
+      "then": "exactly one succeeds and the other gets a clear 'no longer available' message (no overselling)",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "last",
+        "limited",
+        "race",
+        "same moment",
+        "oversell",
+        "remaining",
+        "usage limit"
+      ],
+      "tags": [],
+      "examples": [
+        "the last coupon redemption",
+        "the last seat",
+        "the last item in stock"
+      ],
+      "keywords_any": [
+        "coupon",
+        "stock",
+        "seat",
+        "limited",
+        "inventory",
+        "quota",
+        "redeem",
+        "redemption",
+        "ticket",
+        "usage limit"
+      ]
+    }
+  ]
+}

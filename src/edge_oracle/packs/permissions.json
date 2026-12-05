@@ -1,0 +1,175 @@
+{
+  "id": "permissions",
+  "name": "Permissions and access",
+  "version": 1,
+  "category": "permissions",
+  "description": "Every role, anonymous users, expired sessions, revoked access and cross-tenant access.",
+  "scope": "story",
+  "cases": [
+    {
+      "id": "per-role",
+      "title": "{role} tries to {action} the {object} beyond their permissions",
+      "given": "the {actor} is signed in as a {role}",
+      "when": "the {role} calls the action directly (URL or API), bypassing hidden buttons",
+      "then": "the server enforces the {role}'s permissions and the UI hides or disables what they cannot do",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "{role}",
+        "permission",
+        "not allowed",
+        "forbidden",
+        "unauthorized",
+        "unauthorised",
+        "denied",
+        "cannot",
+        "403"
+      ],
+      "tags": [
+        "matrix",
+        "security"
+      ],
+      "decision": true,
+      "question": "Which actions on the {object} may a {role} perform?",
+      "scope": "role",
+      "min_roles": 2
+    },
+    {
+      "id": "anonymous",
+      "title": "Signed-out visitor tries to {action} the {object}",
+      "given": "the visitor is not signed in",
+      "when": "the visitor opens the {action} URL or calls the API",
+      "then": "they are sent to sign in and returned to the same place afterwards without losing input",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "anonymous",
+        "signed out",
+        "logged out",
+        "not logged in",
+        "unauthenticated",
+        "not signed in"
+      ],
+      "tags": [
+        "security"
+      ]
+    },
+    {
+      "id": "session-expired",
+      "title": "Session expires while the {actor} is filling in the form",
+      "given": "the {actor} has been idle long enough for the session to expire",
+      "when": "the {actor} submits",
+      "then": "the {actor} re-authenticates and the input is preserved; no silent data loss",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "session expire",
+        "session timeout",
+        "timed out",
+        "token expired",
+        "expired session"
+      ],
+      "tags": []
+    },
+    {
+      "id": "revoked",
+      "title": "Access is revoked or downgraded mid-session",
+      "given": "the {actor} has the page open",
+      "when": "an admin removes or downgrades the {actor}'s access, then the {actor} submits",
+      "then": "the next request is denied even with an open tab or cached token",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "revoked",
+        "access removed",
+        "downgrad",
+        "removed from",
+        "permission changed"
+      ],
+      "tags": [
+        "security"
+      ]
+    },
+    {
+      "id": "cross-tenant",
+      "title": "Accessing another account's {object} by changing an ID",
+      "given": "the {actor} belongs to one account or workspace",
+      "when": "the {actor} changes an ID in the URL or request to <value>",
+      "then": "the request is rejected with 'not found' and the attempt is logged",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "another account",
+        "other tenant",
+        "cross-tenant",
+        "idor",
+        "someone else",
+        "other user",
+        "different workspace",
+        "another workspace"
+      ],
+      "tags": [
+        "security"
+      ],
+      "examples": [
+        "an ID from another workspace",
+        "the next sequential ID",
+        "a guessed UUID"
+      ]
+    },
+    {
+      "id": "last-owner",
+      "title": "Removing or demoting the last owner or admin",
+      "given": "the workspace has exactly one owner/admin",
+      "when": "that person is removed, demoted or leaves",
+      "then": "the action is blocked: there must always be at least one owner",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "last owner",
+        "last admin",
+        "only admin",
+        "only owner",
+        "at least one"
+      ],
+      "tags": [
+        "security"
+      ],
+      "decision": true,
+      "question": "Must there always be at least one owner/admin?",
+      "keywords_any": [
+        "owner",
+        "role",
+        "invite",
+        "member",
+        "teammate",
+        "workspace"
+      ]
+    },
+    {
+      "id": "escalation",
+      "title": "{actor} grants a higher role than they hold",
+      "given": "the {actor} has a limited role",
+      "when": "the {actor} assigns a role above their own (via UI or API)",
+      "then": "role assignment is capped at the assigner's own level",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "escalat",
+        "higher role",
+        "above their own",
+        "promote",
+        "grant admin"
+      ],
+      "tags": [
+        "security"
+      ],
+      "keywords_any": [
+        "role",
+        "permission",
+        "invite",
+        "owner"
+      ]
+    }
+  ]
+}

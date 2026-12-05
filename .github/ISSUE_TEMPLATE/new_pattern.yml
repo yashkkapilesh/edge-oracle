@@ -1,0 +1,34 @@
+name: New edge-case pattern or pack
+description: Propose an edge-case pattern (or a whole domain pack) that edge-oracle should generate
+labels: [pattern-pack]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Edge case title template
+      placeholder: "{field} contains a leading zero that gets stripped"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [inputs, business-rules, states, permissions, concurrency, network, limits, notifications, security, localization]
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope (what it is expanded over)
+      options: [story (once), field (per data field type), state (per lifecycle state), role (per role)]
+  - type: textarea
+    id: gwt
+    attributes:
+      label: Given / When / Then and example values
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Real-world evidence
+      description: A bug, incident or test that shows why this matters (no confidential data).

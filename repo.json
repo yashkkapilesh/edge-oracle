@@ -1,0 +1,6 @@
+{
+  "name": "edge-oracle",
+  "description": "The unhappy-path generator: you forgot 23 edge cases. Turns a user story into a ranked state x permission x data-boundary matrix of edge cases, as a Gherkin .feature, CSV, HTML report and share card. Reads your code for real states/roles/limits. Local, deterministic, stdlib-only.",
+  "topics": ["product-management", "qa", "edge-cases", "testing", "gherkin", "bdd", "user-stories", "acceptance-criteria", "business-analysis", "jira", "agent-skills", "cli"],
+  "homepage": ""
+}

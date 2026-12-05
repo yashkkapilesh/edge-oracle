@@ -1,0 +1,24 @@
+# Copy to .github/workflows/edge-cases.yml in your repository.
+# Add the label "needs-edge-cases" to any issue and edge-oracle comments the edge cases you forgot.
+name: Edge cases
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  edge-cases:
+    if: github.event.label.name == 'needs-edge-cases'
+    runs-on: ubuntu-latest
+    steps:
+      # Only needed if you use `feature:` or `code:` below.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: yashkkapilesh/edge-oracle@v0.1.0 # pin to a full commit SHA in production
+        with:
+          max: "23"
+          # feature: tests/features/checkout.feature
+          # code: src

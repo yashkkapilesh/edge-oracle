@@ -1,0 +1,172 @@
+{
+  "id": "network",
+  "name": "Network and integrations",
+  "version": 1,
+  "category": "network",
+  "description": "Offline, timeouts, retries, third-party failures and partial failures.",
+  "scope": "story",
+  "cases": [
+    {
+      "id": "offline",
+      "title": "Connection drops or is very slow while trying to {action} the {object}",
+      "given": "the {actor} is on a flaky connection",
+      "when": "the request is slow or the connection drops",
+      "then": "the UI shows a pending state, retries do not duplicate, and the {actor} can tell whether it worked",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "offline",
+        "connection",
+        "slow network",
+        "3g",
+        "lost connection",
+        "network error"
+      ],
+      "tags": []
+    },
+    {
+      "id": "timeout",
+      "title": "Request times out but the server actually completed it",
+      "given": "the server finishes the work after the client gave up",
+      "when": "the {actor} retries",
+      "then": "the retry is recognised (idempotency key) and the true result is shown",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "timeout",
+        "timed out",
+        "retry",
+        "idempot",
+        "unknown outcome"
+      ],
+      "tags": []
+    },
+    {
+      "id": "third-party",
+      "title": "A third-party dependency fails",
+      "given": "the {action} flow depends on an external service",
+      "when": "<value>",
+      "then": "the {actor} sees a graceful message, the work is safely retried or queued, and nothing is left half-done",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "provider",
+        "third-party",
+        "third party",
+        "outage",
+        "unavailable",
+        "503",
+        "500",
+        "service down"
+      ],
+      "tags": [],
+      "examples": [
+        "the provider returns 5xx",
+        "the provider rate-limits us",
+        "a webhook never arrives",
+        "the provider responds after 30 s"
+      ],
+      "keywords_any": [
+        "payment",
+        "pay",
+        "email",
+        "send",
+        "sms",
+        "api",
+        "integration",
+        "sync",
+        "webhook",
+        "provider",
+        "stripe",
+        "slack",
+        "import",
+        "upload",
+        "notify",
+        "invite",
+        "checkout",
+        "third-party",
+        "export"
+      ]
+    },
+    {
+      "id": "partial",
+      "title": "Partial failure: some steps succeed and others fail",
+      "given": "the {action} flow has several steps",
+      "when": "<value>",
+      "then": "the system is consistent: rolled back, or the partial result is reported with a way to finish",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "partial",
+        "some succeed",
+        "rollback",
+        "rolled back",
+        "half",
+        "inconsistent",
+        "some rows",
+        "some invites"
+      ],
+      "tags": [],
+      "examples": [
+        "charged but no order created",
+        "3 of 5 invites sent",
+        "200 of 1,000 rows imported"
+      ],
+      "keywords_any": [
+        "payment",
+        "pay",
+        "email",
+        "send",
+        "sms",
+        "api",
+        "integration",
+        "sync",
+        "webhook",
+        "provider",
+        "stripe",
+        "slack",
+        "import",
+        "upload",
+        "notify",
+        "invite",
+        "checkout",
+        "third-party",
+        "export",
+        "bulk",
+        "batch",
+        "multiple"
+      ]
+    },
+    {
+      "id": "webhook",
+      "title": "Webhook or callback arrives twice, late or out of order",
+      "given": "an external event confirms the {action}",
+      "when": "the event is <value>",
+      "then": "events are processed idempotently and in the right order",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "webhook",
+        "out of order",
+        "duplicate event",
+        "replay",
+        "callback"
+      ],
+      "tags": [],
+      "examples": [
+        "delivered twice",
+        "delivered after a newer event",
+        "never delivered"
+      ],
+      "keywords_any": [
+        "webhook",
+        "payment",
+        "pay",
+        "checkout",
+        "sync",
+        "callback",
+        "stripe"
+      ]
+    }
+  ]
+}

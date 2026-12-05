@@ -1,0 +1,303 @@
+{
+  "id": "inputs-file",
+  "name": "File uploads",
+  "version": 1,
+  "category": "inputs",
+  "description": "Size, type, name, encoding and interrupted uploads.",
+  "scope": "field",
+  "field_types": [
+    "file"
+  ],
+  "cases": [
+    {
+      "id": "empty-file",
+      "title": "{field} is empty",
+      "given": "the {actor} has chosen a file",
+      "when": "the {actor} uploads <value>",
+      "then": "the upload is rejected with a message instead of creating an empty record",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "empty file",
+        "0 byte",
+        "zero byte",
+        "no rows",
+        "only header",
+        "headers only"
+      ],
+      "tags": [
+        "empty"
+      ],
+      "examples": [
+        "a 0-byte file",
+        "a file with only a header row"
+      ]
+    },
+    {
+      "id": "size",
+      "title": "{field} at and above the size limit ({max_size_mb|10} MB)",
+      "given": "the {actor} has chosen a file",
+      "when": "the {actor} uploads <value>",
+      "then": "the limit is checked before the upload finishes and the message states the limit",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "size",
+        "too large",
+        "too big",
+        "mb",
+        "gb",
+        "file limit"
+      ],
+      "tags": [
+        "length"
+      ],
+      "examples": [
+        "exactly {max_size_mb|10} MB",
+        "{max_size_mb|10} MB + 1 byte",
+        "2 GB"
+      ],
+      "decision": true,
+      "question": "What is the maximum size for the {field}?"
+    },
+    {
+      "id": "type",
+      "title": "{field} has the wrong type or a spoofed extension",
+      "given": "the {actor} has chosen a file",
+      "when": "the {actor} uploads <value>",
+      "then": "the type is validated by content, not only by extension, and allowed types are listed",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "type",
+        "mime",
+        "extension",
+        "unsupported",
+        "invalid file",
+        "wrong format"
+      ],
+      "tags": [
+        "format",
+        "security"
+      ],
+      "examples": [
+        ".exe renamed to .csv",
+        "PNG saved as .jpg",
+        ".CSV (uppercase extension)",
+        "PDF with a wrong MIME header"
+      ]
+    },
+    {
+      "id": "dup-name",
+      "title": "{field} has the same name as an existing upload",
+      "given": "a file with the same name was uploaded before",
+      "when": "the {actor} uploads <value>",
+      "then": "the behaviour (replace, rename, reject) is explicit and nothing is overwritten silently",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "duplicate",
+        "same name",
+        "already uploaded",
+        "overwrite"
+      ],
+      "tags": [
+        "duplicate"
+      ],
+      "examples": [
+        "same name uploaded twice",
+        "name differs only by case",
+        "same content, different name"
+      ],
+      "decision": true,
+      "question": "Should a duplicate {field} replace, rename or be rejected?"
+    },
+    {
+      "id": "filename",
+      "title": "{field} has a hostile or very long file name",
+      "given": "the {actor} has chosen a file",
+      "when": "the {actor} uploads a file named <value>",
+      "then": "the stored name is sanitised, paths cannot escape storage, and the name is escaped when displayed",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "filename",
+        "file name",
+        "path",
+        "traversal",
+        "special character"
+      ],
+      "tags": [
+        "injection",
+        "security"
+      ],
+      "examples": [
+        "\"../../etc/passwd\"",
+        "\"<img src=x onerror=alert(1)>.png\"",
+        "\"résumé final (2) & copy.pdf\"",
+        "255-character file name"
+      ]
+    },
+    {
+      "id": "interrupted",
+      "title": "Upload of {field} is interrupted",
+      "given": "the {actor} is uploading a large file",
+      "when": "<value>",
+      "then": "no partially uploaded file is processed and the {actor} can retry or resume",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "interrupt",
+        "cancel",
+        "partial upload",
+        "connection drop",
+        "resume",
+        "network"
+      ],
+      "tags": [
+        "file"
+      ],
+      "examples": [
+        "the network drops at 90%",
+        "the tab is closed",
+        "the user presses cancel"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "csv-encoding",
+      "title": "{field} uses a different encoding or delimiter",
+      "given": "the {actor} exported the file from a spreadsheet tool",
+      "when": "the {actor} uploads a file saved as <value>",
+      "then": "the file is parsed correctly or the {actor} is told exactly which setting to change",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "encoding",
+        "bom",
+        "utf-8",
+        "utf8",
+        "delimiter",
+        "semicolon",
+        "quoted",
+        "windows-1252",
+        "latin-1"
+      ],
+      "tags": [
+        "format"
+      ],
+      "examples": [
+        "UTF-8 with BOM",
+        "Windows-1252 (Excel default)",
+        "semicolon-delimited (EU locale)",
+        "quoted fields containing commas and newlines"
+      ],
+      "keywords_any": [
+        "csv",
+        "import",
+        "spreadsheet",
+        "excel"
+      ]
+    },
+    {
+      "id": "csv-headers",
+      "title": "{field} has missing, reordered or unexpected columns",
+      "given": "the {actor} has a file to import",
+      "when": "the {actor} uploads a file with <value>",
+      "then": "required columns are checked first with a clear error, column order does not matter, and extra columns are ignored or reported",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "header",
+        "column",
+        "missing column",
+        "column order",
+        "extra column",
+        "mapping"
+      ],
+      "tags": [
+        "format"
+      ],
+      "examples": [
+        "a required column missing",
+        "columns in a different order",
+        "extra unknown columns",
+        "duplicate header names"
+      ],
+      "keywords_any": [
+        "csv",
+        "import",
+        "spreadsheet",
+        "excel"
+      ]
+    },
+    {
+      "id": "csv-formula",
+      "title": "{field} contains spreadsheet formulas",
+      "given": "the {actor} has a file to import",
+      "when": "a cell contains <value>",
+      "then": "formula-like cells are stored as text and neutralised when exported again",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "formula",
+        "csv injection",
+        "starts with =",
+        "dde"
+      ],
+      "tags": [
+        "injection",
+        "security"
+      ],
+      "examples": [
+        "\"=cmd|' /C calc'!A0\"",
+        "\"+SUM(1,2)\"",
+        "\"@HYPERLINK(\\\"http://x\\\")\"",
+        "\"-2+3\""
+      ],
+      "keywords_any": [
+        "csv",
+        "import",
+        "spreadsheet",
+        "excel",
+        "export"
+      ]
+    },
+    {
+      "id": "image",
+      "title": "{field} is an unusual image",
+      "given": "the {actor} has chosen an image",
+      "when": "the {actor} uploads <value>",
+      "then": "the image is resized safely, orientation is respected and location metadata is stripped",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "dimension",
+        "resolution",
+        "heic",
+        "exif",
+        "gif",
+        "rotation",
+        "orientation"
+      ],
+      "tags": [
+        "file",
+        "security"
+      ],
+      "examples": [
+        "1x1 pixel",
+        "20000x20000 pixels (decompression bomb)",
+        "animated GIF",
+        "HEIC from an iPhone",
+        "photo with GPS EXIF data"
+      ],
+      "keywords_any": [
+        "image",
+        "photo",
+        "avatar",
+        "picture",
+        "logo"
+      ]
+    }
+  ]
+}

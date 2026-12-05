@@ -1,0 +1,227 @@
+{
+  "id": "payments",
+  "name": "Checkout, coupons and payments",
+  "version": 1,
+  "category": "business-rules",
+  "description": "Domain pack for carts, coupons, discounts, payments and refunds.",
+  "scope": "story",
+  "keywords_any": [
+    "coupon",
+    "discount",
+    "promo",
+    "payment",
+    "pay",
+    "card",
+    "cart",
+    "voucher",
+    "purchase",
+    "refund"
+  ],
+  "cases": [
+    {
+      "id": "coupon-validity",
+      "title": "Coupon is expired, not yet active, or fully redeemed",
+      "given": "the {actor} has items in the cart",
+      "when": "the {actor} applies a coupon that is <value>",
+      "then": "the specific reason is shown and the order total is unchanged",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "expired",
+        "not yet active",
+        "usage limit",
+        "already used",
+        "redeemed",
+        "fully redeemed"
+      ],
+      "tags": [
+        "time"
+      ],
+      "examples": [
+        "expired yesterday",
+        "valid from tomorrow",
+        "at its total usage limit",
+        "already used by this customer"
+      ],
+      "keywords_any": [
+        "coupon",
+        "promo",
+        "discount code",
+        "voucher"
+      ]
+    },
+    {
+      "id": "coupon-stacking",
+      "title": "Multiple coupons or coupon plus sale price",
+      "given": "a coupon is already applied or items are on sale",
+      "when": "the {actor} applies <value>",
+      "then": "the stacking rule is enforced and the better/allowed combination is explained",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "stack",
+        "multiple coupons",
+        "combine",
+        "two coupons",
+        "already applied",
+        "second coupon"
+      ],
+      "tags": [],
+      "examples": [
+        "a second coupon",
+        "a coupon on sale items",
+        "a coupon plus a gift card"
+      ],
+      "decision": true,
+      "question": "Can coupons be combined with each other or with sale prices?",
+      "keywords_any": [
+        "coupon",
+        "promo",
+        "discount",
+        "voucher"
+      ]
+    },
+    {
+      "id": "coupon-eligibility",
+      "title": "Coupon on ineligible items or below the minimum order",
+      "given": "the coupon has eligibility rules",
+      "when": "<value>",
+      "then": "the coupon is rejected or removed with a reason and the total is recalculated",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "minimum",
+        "eligible",
+        "excluded",
+        "not applicable",
+        "below the minimum",
+        "ineligible"
+      ],
+      "tags": [],
+      "examples": [
+        "the cart only contains excluded items",
+        "the subtotal is below the minimum",
+        "items are removed so the minimum is no longer met"
+      ],
+      "keywords_any": [
+        "coupon",
+        "promo",
+        "discount",
+        "voucher"
+      ]
+    },
+    {
+      "id": "cart-change",
+      "title": "Cart changes after the coupon is applied",
+      "given": "a coupon is applied",
+      "when": "the {actor} <value>",
+      "then": "the discount is recalculated and re-validated on every change and again at payment",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "remove item",
+        "change quantity",
+        "cart change",
+        "recalculat",
+        "update cart",
+        "updates the cart"
+      ],
+      "tags": [],
+      "examples": [
+        "changes the quantity",
+        "removes the discounted item",
+        "adds an excluded item",
+        "changes the shipping country"
+      ],
+      "keywords_any": [
+        "coupon",
+        "promo",
+        "discount",
+        "voucher"
+      ]
+    },
+    {
+      "id": "declined",
+      "title": "Payment is declined or 3-D Secure is abandoned",
+      "given": "the {actor} is paying",
+      "when": "the payment is <value>",
+      "then": "the order is not placed, the coupon is not consumed, and the {actor} can retry with another method",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "declined",
+        "3d secure",
+        "3ds",
+        "insufficient funds",
+        "card expired",
+        "payment failed",
+        "failed payment"
+      ],
+      "tags": [],
+      "examples": [
+        "declined for insufficient funds",
+        "abandoned at the 3-D Secure step",
+        "made with an expired card"
+      ],
+      "keywords_any": [
+        "payment",
+        "pay",
+        "card",
+        "purchase"
+      ]
+    },
+    {
+      "id": "price-change",
+      "title": "Price, tax or shipping changes between cart and payment",
+      "given": "the cart was built earlier",
+      "when": "the price, tax or shipping changes before payment",
+      "then": "the {actor} sees and confirms the new total before being charged",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "price change",
+        "tax change",
+        "recalculat",
+        "price changed",
+        "new total"
+      ],
+      "tags": [],
+      "keywords_any": [
+        "cart",
+        "payment",
+        "purchase",
+        "pay"
+      ]
+    },
+    {
+      "id": "refund-discount",
+      "title": "Refund or partial return of a discounted order",
+      "given": "the order was paid with a discount",
+      "when": "the {actor} returns <value>",
+      "then": "the refund respects how the discount was allocated, and the coupon reuse rule is defined",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "refund",
+        "return",
+        "partial refund",
+        "partial return"
+      ],
+      "tags": [
+        "money"
+      ],
+      "examples": [
+        "one of several items",
+        "everything"
+      ],
+      "decision": true,
+      "question": "How is a discount allocated when part of the order is refunded, and can the coupon be reused?",
+      "keywords_any": [
+        "coupon",
+        "discount",
+        "refund",
+        "promo"
+      ]
+    }
+  ]
+}

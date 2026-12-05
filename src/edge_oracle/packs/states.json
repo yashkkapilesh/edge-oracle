@@ -1,0 +1,141 @@
+{
+  "id": "states",
+  "name": "States and lifecycle",
+  "version": 1,
+  "category": "states",
+  "description": "Acting in every lifecycle state, state changes mid-flow, invalid transitions and empty states.",
+  "scope": "story",
+  "cases": [
+    {
+      "id": "in-state",
+      "title": "{action} the {object} in the '{state}' state",
+      "given": "the {object} is in the '{state}' state",
+      "when": "the {actor} tries to {action} the {object}",
+      "then": "the behaviour for '{state}' is defined, enforced on the server, and explained in the UI",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "{state}"
+      ],
+      "tags": [
+        "matrix"
+      ],
+      "decision": true,
+      "question": "Can the {actor} {action} the {object} in the '{state}' state?",
+      "scope": "state"
+    },
+    {
+      "id": "mid-flow",
+      "title": "State changes while the {actor} is mid-way through the {action} flow",
+      "given": "the {actor} has started to {action} the {object}",
+      "when": "another user or a background job archives, deletes or expires it before the {actor} submits",
+      "then": "submit fails safely with an explanation and leaves no half-applied changes",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "meanwhile",
+        "in the meantime",
+        "no longer",
+        "already",
+        "changed state",
+        "while the"
+      ],
+      "tags": []
+    },
+    {
+      "id": "transition",
+      "title": "Invalid lifecycle transition",
+      "given": "the {object} can be in these states: {states}",
+      "when": "the {actor} triggers the transition <value>",
+      "then": "only allowed transitions succeed, others are rejected server-side with a clear message",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "transition",
+        "cannot move",
+        "not allowed",
+        "reopen",
+        "back to"
+      ],
+      "tags": [
+        "matrix"
+      ],
+      "decision": true,
+      "question": "Which state transitions are allowed for the {object}?",
+      "examples_from": "transitions",
+      "min_states": 2
+    },
+    {
+      "id": "first-time",
+      "title": "First-time {actor} with no existing data",
+      "given": "the {actor} has never used this feature before",
+      "when": "the {actor} opens the {action} flow",
+      "then": "a helpful empty state explains what to do instead of errors or a blank screen",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "first time",
+        "empty state",
+        "no data",
+        "new user",
+        "nothing yet",
+        "first-time"
+      ],
+      "tags": [
+        "empty"
+      ]
+    },
+    {
+      "id": "deleted-ref",
+      "title": "A record linked to the {object} is deleted",
+      "given": "a record linked to the {object} has been deleted",
+      "when": "the {actor} tries to {action} the {object}",
+      "then": "the dangling reference is handled gracefully and nobody sees a crash or another user's data",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "deleted",
+        "removed",
+        "no longer exists",
+        "orphan"
+      ],
+      "tags": []
+    },
+    {
+      "id": "navigation",
+      "title": "Back button, refresh or deep link in the middle of the flow",
+      "given": "the {actor} is half-way through the {action} flow",
+      "when": "the {actor} presses back, refreshes or opens a bookmarked step",
+      "then": "the flow resumes or restarts cleanly without duplicating or losing work",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "back button",
+        "refresh",
+        "reload",
+        "deep link",
+        "bookmark",
+        "browser back"
+      ],
+      "tags": []
+    },
+    {
+      "id": "abandon",
+      "title": "{actor} abandons the flow and returns days later",
+      "given": "the {actor} left the {action} flow unfinished",
+      "when": "the {actor} comes back days later",
+      "then": "progress is restored or cleanly discarded, and stale prices, tokens or permissions are re-validated",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "abandon",
+        "come back",
+        "return later",
+        "resume",
+        "days later",
+        "saved progress"
+      ],
+      "tags": []
+    }
+  ]
+}

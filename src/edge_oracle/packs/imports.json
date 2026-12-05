@@ -1,0 +1,124 @@
+{
+  "id": "imports",
+  "name": "Bulk import",
+  "version": 1,
+  "category": "business-rules",
+  "description": "Domain pack for CSV and bulk imports.",
+  "scope": "story",
+  "keywords_any": [
+    "import",
+    "csv",
+    "bulk upload",
+    "spreadsheet"
+  ],
+  "cases": [
+    {
+      "id": "dupes",
+      "title": "Rows duplicate each other or existing records",
+      "given": "the file contains <value>",
+      "when": "the {actor} runs the import",
+      "then": "the duplicate rule (skip, update or fail) is applied and reported per row",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "duplicate",
+        "existing record",
+        "already exists",
+        "upsert",
+        "update existing",
+        "skip"
+      ],
+      "tags": [
+        "duplicate"
+      ],
+      "examples": [
+        "two identical rows",
+        "a row matching an existing record",
+        "rows differing only by case"
+      ],
+      "decision": true,
+      "question": "Should duplicate rows be skipped, update existing records, or fail the import?"
+    },
+    {
+      "id": "mixed-validity",
+      "title": "Some rows are valid and some are invalid",
+      "given": "the file has a mix of valid and invalid rows",
+      "when": "the {actor} runs the import",
+      "then": "a per-row error report with line numbers is shown and the {actor} chooses to import valid rows or fix and retry",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "invalid row",
+        "some rows",
+        "error report",
+        "line number",
+        "row number",
+        "partial import"
+      ],
+      "tags": [],
+      "decision": true,
+      "question": "Is the import all-or-nothing, or are valid rows imported?"
+    },
+    {
+      "id": "reimport",
+      "title": "The same file is imported twice",
+      "given": "the file was already imported",
+      "when": "the {actor} imports it again",
+      "then": "no duplicates are created, or the {actor} is warned first",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "twice",
+        "same file",
+        "re-import",
+        "import again",
+        "reimport"
+      ],
+      "tags": [
+        "duplicate"
+      ]
+    },
+    {
+      "id": "row-limit",
+      "title": "File exceeds the row limit ({max_items|10,000} rows)",
+      "given": "the file is very large",
+      "when": "the {actor} imports <value>",
+      "then": "the limit is checked up front, with a message, rather than timing out mid-import",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "row limit",
+        "too many rows",
+        "large file",
+        "rows limit",
+        "maximum rows"
+      ],
+      "tags": [
+        "length"
+      ],
+      "examples": [
+        "exactly {max_items|10,000} rows",
+        "{max_items|10,000} rows + 1",
+        "1,000,000 rows"
+      ]
+    },
+    {
+      "id": "undo",
+      "title": "Undo or roll back a completed import",
+      "given": "an import finished but used the wrong file",
+      "when": "the {actor} wants to undo it",
+      "then": "the import can be rolled back as a unit, or the {actor} knows up front that it cannot",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "undo",
+        "rollback",
+        "roll back",
+        "revert"
+      ],
+      "tags": [],
+      "decision": true,
+      "question": "Can an import be undone as a unit?"
+    }
+  ]
+}

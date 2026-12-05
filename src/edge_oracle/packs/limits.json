@@ -1,0 +1,157 @@
+{
+  "id": "limits",
+  "name": "Limits and scale",
+  "version": 1,
+  "category": "limits",
+  "description": "Pagination, empty lists, large volumes, rate limits and quotas.",
+  "scope": "story",
+  "cases": [
+    {
+      "id": "pagination",
+      "title": "Pagination boundaries",
+      "given": "the list has more items than one page",
+      "when": "the {actor} views <value>",
+      "then": "no item is skipped or duplicated between pages and out-of-range pages are handled",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "pagination",
+        "next page",
+        "paging",
+        "page size",
+        "last page"
+      ],
+      "tags": [],
+      "examples": [
+        "exactly one full page",
+        "page size + 1 items",
+        "the last page after an item is deleted",
+        "a page number beyond the end"
+      ],
+      "keywords_any": [
+        "list",
+        "table",
+        "search",
+        "results",
+        "history",
+        "members",
+        "team",
+        "items",
+        "rows",
+        "orders",
+        "dashboard"
+      ]
+    },
+    {
+      "id": "empty-list",
+      "title": "Empty list or zero results",
+      "given": "there are no matching items",
+      "when": "the {actor} opens the list or searches",
+      "then": "an empty state explains why and offers the next step",
+      "likelihood": 3,
+      "impact": 1,
+      "signals": [
+        "empty list",
+        "no results",
+        "zero results",
+        "nothing found",
+        "empty state"
+      ],
+      "tags": [
+        "empty"
+      ],
+      "keywords_any": [
+        "list",
+        "table",
+        "search",
+        "results",
+        "history",
+        "members",
+        "team",
+        "items",
+        "rows",
+        "orders",
+        "dashboard",
+        "cart"
+      ]
+    },
+    {
+      "id": "volume",
+      "title": "Very large data volume (10,000+ records)",
+      "given": "the account holds a very large number of records",
+      "when": "the {actor} performs the {action} flow",
+      "then": "screens stay responsive, exports stream, and bulk actions are batched",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "10,000",
+        "10k",
+        "thousands",
+        "large volume",
+        "performance",
+        "many items",
+        "at scale"
+      ],
+      "tags": []
+    },
+    {
+      "id": "rate-limit",
+      "title": "Rapidly repeated attempts to {action} the {object} (scripts or abuse)",
+      "given": "a script or impatient user repeats the action",
+      "when": "the action is performed <value>",
+      "then": "per-user and per-IP rate limits apply with a clear retry-after message",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "rate limit",
+        "throttl",
+        "too many",
+        "brute",
+        "attempts"
+      ],
+      "tags": [
+        "security"
+      ],
+      "examples": [
+        "100 times a minute",
+        "with thousands of guessed codes"
+      ]
+    },
+    {
+      "id": "quota",
+      "title": "Plan or quota limit reached",
+      "given": "the account is at its plan limit",
+      "when": "the {actor} tries to {action} when <value>",
+      "then": "the limit is explained with an upgrade path, and partial batches are handled predictably",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "quota",
+        "plan limit",
+        "seat limit",
+        "upgrade",
+        "limit reached",
+        "max items",
+        "row limit"
+      ],
+      "tags": [],
+      "examples": [
+        "the last free seat is used",
+        "storage is full",
+        "the monthly limit is hit mid-batch",
+        "the batch exceeds {max_items|the item limit}"
+      ],
+      "decision": true,
+      "question": "What happens when the plan limit is reached?",
+      "keywords_any": [
+        "plan",
+        "seat",
+        "quota",
+        "tier",
+        "subscription",
+        "storage",
+        "rows"
+      ]
+    }
+  ]
+}

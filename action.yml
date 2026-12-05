@@ -1,0 +1,78 @@
+name: "edge-oracle: comment forgotten edge cases"
+description: "Comments a ranked list of edge cases (state x permission x data-boundary matrix) on a GitHub issue. Deterministic, no API key."
+author: yashkkapilesh
+branding:
+  icon: alert-triangle
+  color: orange
+
+inputs:
+  issue-number:
+    description: "Issue number to analyse and comment on. Defaults to the issue that triggered the workflow."
+    required: false
+    default: ""
+  max:
+    description: "Maximum number of edge cases in the comment (0 = all)."
+    required: false
+    default: "23"
+  min-risk:
+    description: "Minimum risk to include: low, medium, high or a score 1-9."
+    required: false
+    default: "low"
+  categories:
+    description: "Optional comma-separated categories (inputs,states,permissions,...)."
+    required: false
+    default: ""
+  feature:
+    description: "Optional path (in the checked-out repo) to an existing .feature file to compute coverage."
+    required: false
+    default: ""
+  code:
+    description: "Optional path (in the checked-out repo) to scan for states, roles and limits. Requires actions/checkout before this action."
+    required: false
+    default: ""
+  token:
+    description: "Token used to read the issue and post the comment (needs issues: write)."
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  forgotten:
+    description: "Number of edge cases in the comment."
+    value: ${{ steps.run.outputs.forgotten }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      with:
+        python-version: "3.12"
+    - name: Install edge-oracle
+      shell: bash
+      run: python -m pip install --quiet "$GITHUB_ACTION_PATH"
+    - name: Generate edge cases and comment
+      id: run
+      shell: bash
+      # All inputs are passed via environment variables (never interpolated into the script) to prevent injection.
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        EO_ISSUE: ${{ inputs.issue-number || github.event.issue.number }}
+        EO_MAX: ${{ inputs.max }}
+        EO_MIN_RISK: ${{ inputs.min-risk }}
+        EO_CATEGORIES: ${{ inputs.categories }}
+        EO_FEATURE: ${{ inputs.feature }}
+        EO_CODE: ${{ inputs.code }}
+      run: |
+        set -euo pipefail
+        if ! [[ "$EO_ISSUE" =~ ^[0-9]+$ ]]; then echo "issue-number must be numeric" >&2; exit 2; fi
+        if ! [[ "$EO_MAX" =~ ^[0-9]+$ ]]; then echo "max must be numeric" >&2; exit 2; fi
+        work="$(mktemp -d)"
+        gh issue view "$EO_ISSUE" --repo "$GITHUB_REPOSITORY" --json title,body \
+          --jq '"# " + .title + "\n\n" + (.body // "")' > "$work/story.md"
+        args=("$work/story.md" --max "$EO_MAX" --min-risk "$EO_MIN_RISK" -q)
+        if [[ -n "$EO_CATEGORIES" ]]; then args+=(--categories "$EO_CATEGORIES"); fi
+        if [[ -n "$EO_FEATURE" ]]; then args+=(--feature "$EO_FEATURE"); fi
+        if [[ -n "$EO_CODE" ]]; then args+=(--code "$EO_CODE"); fi
+        edge-oracle "${args[@]}" --format comment > "$work/comment.md"
+        edge-oracle "${args[@]}" --format json \
+          | python -c 'import json,sys; print("forgotten=" + str(json.load(sys.stdin)["stats"]["forgotten"]))' >> "$GITHUB_OUTPUT"
+        gh issue comment "$EO_ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$work/comment.md"

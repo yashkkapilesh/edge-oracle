@@ -1,0 +1,135 @@
+{
+  "id": "notifications",
+  "name": "Notifications and side effects",
+  "version": 1,
+  "category": "notifications",
+  "description": "Duplicate sends, undo after send, bounces, injected content and spam.",
+  "scope": "story",
+  "keywords_any": [
+    "email",
+    "notify",
+    "notification",
+    "send",
+    "invite",
+    "invitation",
+    "sms",
+    "message",
+    "receipt",
+    "confirmation",
+    "alert",
+    "remind"
+  ],
+  "cases": [
+    {
+      "id": "sent-twice",
+      "title": "Notification is sent twice",
+      "given": "the {action} triggers a notification",
+      "when": "the request is retried or double-submitted",
+      "then": "notifications are deduplicated per event: at most one message per event",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "twice",
+        "duplicate email",
+        "sent again",
+        "two emails",
+        "duplicate notification"
+      ],
+      "tags": []
+    },
+    {
+      "id": "undo",
+      "title": "{actor} undoes or cancels after the notification went out",
+      "given": "a notification has already been sent",
+      "when": "<value>",
+      "then": "a follow-up is sent or the link is invalidated, and the old link shows a friendly 'no longer valid' page",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "undo",
+        "cancel",
+        "revoke",
+        "after it was sent",
+        "rescind",
+        "withdraw"
+      ],
+      "tags": [],
+      "examples": [
+        "the invite is revoked after the email was sent",
+        "the order is cancelled after the receipt",
+        "the change is undone"
+      ]
+    },
+    {
+      "id": "bounce",
+      "title": "Recipient bounces or has unsubscribed",
+      "given": "the recipient address is invalid or unsubscribed",
+      "when": "the system sends the notification",
+      "then": "the bounce is surfaced to the {actor} and transactional vs marketing rules are respected",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "bounce",
+        "undeliverable",
+        "unsubscribed",
+        "invalid recipient",
+        "delivery failure"
+      ],
+      "tags": []
+    },
+    {
+      "id": "content",
+      "title": "User-entered text appears inside the notification",
+      "given": "the notification includes text typed by a user",
+      "when": "the text contains HTML, links or very long content",
+      "then": "content is escaped in HTML email, links cannot be injected, and the message cannot be used for phishing",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "inject",
+        "escape",
+        "html email",
+        "phishing",
+        "link injection"
+      ],
+      "tags": [
+        "security"
+      ]
+    },
+    {
+      "id": "locale",
+      "title": "Notification uses the recipient's language and time zone",
+      "given": "the recipient's locale differs from the sender's",
+      "when": "the notification is sent",
+      "then": "dates, times and language follow the recipient's preferences",
+      "likelihood": 2,
+      "impact": 1,
+      "signals": [
+        "language",
+        "recipient's locale",
+        "time zone",
+        "localized email",
+        "translated email"
+      ],
+      "tags": []
+    },
+    {
+      "id": "spam",
+      "title": "Resend is abused to spam a recipient",
+      "given": "the {actor} can resend the notification",
+      "when": "the {actor} presses resend many times or targets many addresses",
+      "then": "resend is rate-limited and abuse is detectable",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "resend",
+        "spam",
+        "abuse",
+        "rate limit"
+      ],
+      "tags": [
+        "security"
+      ]
+    }
+  ]
+}

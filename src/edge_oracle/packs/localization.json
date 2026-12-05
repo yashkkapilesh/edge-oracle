@@ -1,0 +1,123 @@
+{
+  "id": "localization",
+  "name": "Localization and accessibility",
+  "version": 1,
+  "category": "localization",
+  "description": "Locale formats, translations, screen readers, keyboard-only use and zoom.",
+  "scope": "story",
+  "cases": [
+    {
+      "id": "locale-format",
+      "title": "Locale-specific number, date and currency formats",
+      "given": "the {actor} uses the <value> locale",
+      "when": "the {actor} completes the {action} flow",
+      "then": "numbers, dates and currencies are parsed and displayed in the user's locale",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "locale",
+        "de-de",
+        "en-gb",
+        "decimal separator",
+        "date format",
+        "currency format"
+      ],
+      "tags": [],
+      "examples": [
+        "de-DE (1.234,56)",
+        "en-GB (12/03/2026)",
+        "ja-JP (¥1,000)",
+        "ar-EG (RTL, Arabic-Indic digits)"
+      ]
+    },
+    {
+      "id": "translation",
+      "title": "Translated text is longer or right-to-left",
+      "given": "the UI is translated",
+      "when": "the {actor} views the {action} flow in German or Arabic",
+      "then": "labels wrap rather than truncate and the layout mirrors correctly for RTL",
+      "likelihood": 2,
+      "impact": 1,
+      "signals": [
+        "translation",
+        "german",
+        "rtl",
+        "right-to-left",
+        "arabic",
+        "hebrew",
+        "truncat"
+      ],
+      "tags": []
+    },
+    {
+      "id": "screen-reader",
+      "title": "Screen-reader user tries to {action} the {object}",
+      "given": "the {actor} uses a screen reader",
+      "when": "the {actor} completes the {action} flow and triggers an error",
+      "then": "every field has a label, errors are announced (aria-live) and focus moves to the first error",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "screen reader",
+        "aria",
+        "voiceover",
+        "nvda",
+        "jaws",
+        "accessib",
+        "a11y"
+      ],
+      "tags": []
+    },
+    {
+      "id": "keyboard",
+      "title": "Keyboard-only user tries to {action} the {object}",
+      "given": "the {actor} cannot use a mouse",
+      "when": "the {actor} completes the {action} flow with the keyboard",
+      "then": "every control is reachable with Tab, focus is visible, and there are no keyboard traps",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "keyboard",
+        "tab order",
+        "focus",
+        "keyboard-only",
+        "keyboard only"
+      ],
+      "tags": []
+    },
+    {
+      "id": "zoom",
+      "title": "200% zoom or a small mobile screen",
+      "given": "the {actor} uses 200% zoom or a 320 px wide screen",
+      "when": "the {actor} completes the {action} flow",
+      "then": "nothing is cut off and no horizontal scrolling is needed for core actions",
+      "likelihood": 2,
+      "impact": 1,
+      "signals": [
+        "zoom",
+        "mobile",
+        "small screen",
+        "responsive",
+        "320"
+      ],
+      "tags": []
+    },
+    {
+      "id": "color",
+      "title": "Status shown by colour alone",
+      "given": "the flow shows success, warning or error states",
+      "when": "a colour-blind {actor} reads the status",
+      "then": "status is conveyed with text or icons as well as colour, with sufficient contrast",
+      "likelihood": 1,
+      "impact": 2,
+      "signals": [
+        "color",
+        "colour",
+        "contrast",
+        "colour-blind",
+        "color blind"
+      ],
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "id": "invites",
+  "name": "Invitations and team membership",
+  "version": 1,
+  "category": "business-rules",
+  "description": "Domain pack for inviting teammates, roles and membership.",
+  "scope": "story",
+  "keywords_any": [
+    "invite",
+    "invitation",
+    "teammate",
+    "team member",
+    "join"
+  ],
+  "cases": [
+    {
+      "id": "existing",
+      "title": "Invitee is already a member or already invited",
+      "given": "the invitee <value>",
+      "when": "the {actor} sends the invite",
+      "then": "no duplicate membership or invite is created and the {actor} is told why",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "already a member",
+        "already invited",
+        "existing member",
+        "duplicate invite",
+        "pending invite"
+      ],
+      "tags": [
+        "duplicate"
+      ],
+      "examples": [
+        "is already a member",
+        "has a pending invite",
+        "was removed last week"
+      ]
+    },
+    {
+      "id": "self",
+      "title": "{actor} invites themselves",
+      "given": "the {actor} is signed in",
+      "when": "the {actor} enters their own email",
+      "then": "the invite is blocked with a friendly message",
+      "likelihood": 2,
+      "impact": 1,
+      "signals": [
+        "themselves",
+        "own email",
+        "self-invite",
+        "invite myself"
+      ],
+      "tags": []
+    },
+    {
+      "id": "link-misuse",
+      "title": "Invite is accepted by someone else or after it was used",
+      "given": "an invite link was sent",
+      "when": "<value>",
+      "then": "invites are single-use, bound to the invited email, and expired links explain how to get a new one",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "different email",
+        "forwarded",
+        "already accepted",
+        "single-use",
+        "expired invite",
+        "reused"
+      ],
+      "tags": [
+        "security"
+      ],
+      "examples": [
+        "the email is forwarded and accepted by a different address",
+        "the link is used a second time",
+        "the link is used after expiry"
+      ]
+    },
+    {
+      "id": "other-workspace",
+      "title": "Invitee already has an account in another workspace",
+      "given": "the invitee belongs to another workspace",
+      "when": "they accept the invite",
+      "then": "they can join without creating a second account and data stays separated per workspace",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "another workspace",
+        "existing account",
+        "other organization",
+        "multiple workspaces"
+      ],
+      "tags": []
+    },
+    {
+      "id": "pending-role",
+      "title": "Inviter loses rights while the invite is pending",
+      "given": "an invite is pending",
+      "when": "the inviter is removed or downgraded before the invite is accepted",
+      "then": "the defined rule applies: the invite is still valid or is automatically revoked",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "pending",
+        "inviter removed",
+        "inviter downgraded",
+        "still valid"
+      ],
+      "tags": [],
+      "decision": true,
+      "question": "Does a pending invite survive if the inviter is removed or downgraded?"
+    }
+  ]
+}

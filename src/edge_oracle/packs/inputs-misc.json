@@ -1,0 +1,219 @@
+{
+  "id": "inputs-misc",
+  "name": "Choices, IDs, addresses and names",
+  "version": 1,
+  "category": "inputs",
+  "description": "Selections, booleans, identifiers, countries, addresses and real-world names.",
+  "scope": "field",
+  "field_types": [
+    "list"
+  ],
+  "cases": [
+    {
+      "id": "list-invalid",
+      "title": "{field} has no selection, a tampered value or a removed option",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} submits with <value> for the {field}",
+      "then": "the server validates the choice against the current allowed options",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "no selection",
+        "invalid option",
+        "tamper",
+        "not selected",
+        "removed option",
+        "not allowed"
+      ],
+      "tags": [
+        "format",
+        "security"
+      ],
+      "examples": [
+        "nothing selected",
+        "an option value edited in the request",
+        "an option deleted since the page loaded",
+        "several values where one is allowed"
+      ]
+    },
+    {
+      "id": "list-size",
+      "title": "{field} offers zero or hundreds of options",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {field} contains <value>",
+      "then": "the control stays usable (search/typeahead) and an empty list explains why",
+      "likelihood": 1,
+      "impact": 2,
+      "signals": [
+        "no options",
+        "long list",
+        "many options",
+        "search",
+        "typeahead"
+      ],
+      "tags": [
+        "empty"
+      ],
+      "examples": [
+        "0 options",
+        "500+ options",
+        "options with identical labels"
+      ]
+    },
+    {
+      "id": "bool-default",
+      "title": "Default value of {field} and changing it later",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {field} is <value>",
+      "then": "the default is deliberate (consent defaults to off) and both states are saved and respected",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "default",
+        "unchecked",
+        "unticked",
+        "opt out",
+        "not checked",
+        "toggle off"
+      ],
+      "tags": [
+        "empty"
+      ],
+      "examples": [
+        "never touched",
+        "checked then unchecked",
+        "missing from the API payload"
+      ],
+      "decision": true,
+      "question": "What is the default for the {field}, and is it legally required to be off?",
+      "field_types": [
+        "boolean"
+      ]
+    },
+    {
+      "id": "id-unknown",
+      "title": "{field} does not exist, belongs to someone else, or is malformed",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "a generic 'not found / not valid' message is shown without revealing other accounts' data",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "not found",
+        "invalid",
+        "does not exist",
+        "unknown",
+        "wrong",
+        "another account",
+        "non-existent"
+      ],
+      "tags": [
+        "format",
+        "security"
+      ],
+      "examples": [
+        "a value that does not exist",
+        "a value from another account or tenant",
+        "a lower/upper-case variant",
+        "a value with surrounding spaces"
+      ],
+      "field_types": [
+        "id"
+      ]
+    },
+    {
+      "id": "country",
+      "title": "{field} is unsupported, renamed or restricted",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "unsupported or restricted regions are handled with a clear message and legal rules are applied",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "not supported",
+        "unsupported",
+        "restricted",
+        "sanction",
+        "territor"
+      ],
+      "tags": [
+        "format"
+      ],
+      "examples": [
+        "a country you do not ship/sell to",
+        "a renamed country (Türkiye)",
+        "a sanctioned region",
+        "territories (Puerto Rico, Åland)"
+      ],
+      "decision": true,
+      "question": "Which values of the {field} are supported?",
+      "field_types": [
+        "country"
+      ]
+    },
+    {
+      "id": "address",
+      "title": "{field} in an international or unusual format",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "the form accepts real-world addresses without forcing a US/UK shape",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "po box",
+        "postcode",
+        "zip",
+        "international",
+        "apartment",
+        "unit"
+      ],
+      "tags": [
+        "format"
+      ],
+      "examples": [
+        "a PO Box",
+        "no postcode (e.g. Hong Kong)",
+        "a long line with building and unit",
+        "non-Latin script"
+      ],
+      "field_types": [
+        "address"
+      ]
+    },
+    {
+      "id": "name",
+      "title": "{field} with real-world name shapes",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {actor} enters <value> as the {field} and submits",
+      "then": "names are accepted as typed: no forced first/last split, no 'invalid character' for apostrophes or hyphens",
+      "likelihood": 2,
+      "impact": 1,
+      "signals": [
+        "apostrophe",
+        "hyphen",
+        "mononym",
+        "single letter",
+        "one word",
+        "short name"
+      ],
+      "tags": [
+        "format"
+      ],
+      "examples": [
+        "\"O'Brien-Smith\"",
+        "\"Prince\" (mononym)",
+        "\"X Æ A-12\"",
+        "\"Dr. Ana María de la Cruz\""
+      ],
+      "field_types": [
+        "name"
+      ],
+      "field_name_excludes": [
+        "company",
+        "team",
+        "workspace",
+        "product"
+      ]
+    }
+  ]
+}

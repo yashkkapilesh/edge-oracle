@@ -1,0 +1,266 @@
+{
+  "id": "inputs-numeric",
+  "name": "Numbers, money and percentages",
+  "version": 1,
+  "category": "inputs",
+  "description": "Zero, negative, precision, overflow, range and rounding boundaries.",
+  "scope": "field",
+  "field_types": [
+    "quantity",
+    "number",
+    "money",
+    "percentage"
+  ],
+  "cases": [
+    {
+      "id": "zero",
+      "title": "{field} is zero",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {field} is set to <value> (via the UI, the API or an admin setting)",
+      "then": "zero is either accepted with a defined meaning or rejected with a clear message",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "zero",
+        "= 0",
+        "of 0",
+        "0.00",
+        "is 0"
+      ],
+      "tags": [
+        "range"
+      ],
+      "examples": [
+        "0",
+        "0.00"
+      ],
+      "skip_computed": true
+    },
+    {
+      "id": "negative",
+      "title": "{field} is negative",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {field} is set to <value> (via the UI, the API or an admin setting)",
+      "then": "negative values are rejected server-side even if the UI blocks them",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "negative",
+        "-1",
+        "minus",
+        "below zero"
+      ],
+      "tags": [
+        "range"
+      ],
+      "examples": [
+        "-1",
+        "-0.01"
+      ],
+      "skip_computed": true
+    },
+    {
+      "id": "precision",
+      "title": "{field} has unexpected decimal precision",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {field} is set to <value> (via the UI, the API or an admin setting)",
+      "then": "whole-number fields reject fractions and money keeps exact precision (no floating-point drift)",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "decimal",
+        "precision",
+        "fraction",
+        "1.5",
+        "0.005",
+        "float"
+      ],
+      "tags": [
+        "precision"
+      ],
+      "examples": [
+        "1.5",
+        "0.005",
+        "1e3",
+        "0.1 + 0.2"
+      ],
+      "skip_computed": true
+    },
+    {
+      "id": "overflow",
+      "title": "{field} is extremely large",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {field} is set to <value> (via the UI, the API or an admin setting)",
+      "then": "the value is rejected or capped before it overflows storage or downstream systems",
+      "likelihood": 1,
+      "impact": 3,
+      "signals": [
+        "huge",
+        "overflow",
+        "very large",
+        "extremely large",
+        "2147483648"
+      ],
+      "tags": [
+        "range"
+      ],
+      "examples": [
+        "999999999999",
+        "2147483648",
+        "9.99e+20"
+      ],
+      "skip_computed": true
+    },
+    {
+      "id": "range",
+      "title": "{field} at the edges of the allowed range ({min_value|1} to {max_value|99})",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {field} is set to <value> (via the UI, the API or an admin setting)",
+      "then": "inclusive/exclusive bounds are explicit and identical in UI, API and validation messages",
+      "likelihood": 3,
+      "impact": 2,
+      "signals": [
+        "minimum",
+        "maximum",
+        "range",
+        "limit",
+        "between",
+        "boundary",
+        "at most",
+        "at least"
+      ],
+      "tags": [
+        "range"
+      ],
+      "examples": [
+        "{min_value_minus|0}",
+        "{min_value|1}",
+        "{max_value|99}",
+        "{max_value_plus|100}"
+      ],
+      "decision": true,
+      "question": "What are the allowed minimum and maximum for the {field}?",
+      "field_types": [
+        "quantity",
+        "number",
+        "percentage"
+      ]
+    },
+    {
+      "id": "non-numeric",
+      "title": "{field} contains non-numeric or locale-formatted input",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {field} is set to <value> (via the UI, the API or an admin setting)",
+      "then": "input is parsed predictably (or rejected) regardless of locale separators",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "non-numeric",
+        "letters",
+        "invalid number",
+        "comma",
+        "not a number"
+      ],
+      "tags": [
+        "format"
+      ],
+      "examples": [
+        "\"abc\"",
+        "\"1,5\" (comma decimal)",
+        "\"1.000\" (thousands dot)",
+        "\"١٢\" (Arabic-Indic digits)"
+      ],
+      "skip_computed": true
+    },
+    {
+      "id": "rounding",
+      "title": "Rounding of {field} across discounts, tax and currencies",
+      "given": "the order contains discounted and taxed lines",
+      "when": "the {field} is calculated for <value>",
+      "then": "the rounding rule is defined, the total equals the sum of displayed lines, and zero- and three-decimal currencies render correctly",
+      "likelihood": 3,
+      "impact": 3,
+      "signals": [
+        "round",
+        "currency",
+        "cent",
+        "penny",
+        "half-even",
+        "half up"
+      ],
+      "tags": [
+        "precision",
+        "money"
+      ],
+      "examples": [
+        "€10.005",
+        "¥1000 (zero-decimal currency)",
+        "$0.01 after a 33% discount",
+        "BHD 1.234 (three-decimal currency)"
+      ],
+      "decision": true,
+      "question": "Which rounding rule and which currencies apply to the {field}?",
+      "field_types": [
+        "money"
+      ]
+    },
+    {
+      "id": "below-zero",
+      "title": "{field} would go below zero after discounts or credits",
+      "given": "discounts and credits are applied",
+      "when": "the {field} is recalculated for <value>",
+      "then": "the {field} is floored at zero (or blocked) and never produces a negative charge or payout",
+      "likelihood": 2,
+      "impact": 3,
+      "signals": [
+        "negative total",
+        "below zero",
+        "exceeds",
+        "greater than the total",
+        "free",
+        "100%"
+      ],
+      "tags": [
+        "range",
+        "money"
+      ],
+      "examples": [
+        "discount larger than subtotal",
+        "100% discount plus shipping",
+        "refund larger than amount paid"
+      ],
+      "decision": true,
+      "question": "What happens when discounts exceed the {field}?",
+      "field_types": [
+        "money"
+      ]
+    },
+    {
+      "id": "percent-bounds",
+      "title": "{field} outside 0-100 or with long decimals",
+      "given": "the {actor} is on the {action} {object} screen",
+      "when": "the {field} is set to <value> (via the UI, the API or an admin setting)",
+      "then": "percentages are bounded and stored with defined precision",
+      "likelihood": 2,
+      "impact": 2,
+      "signals": [
+        "percent",
+        "%",
+        "100",
+        "over 100"
+      ],
+      "tags": [
+        "range"
+      ],
+      "examples": [
+        "100",
+        "100.01",
+        "-5",
+        "33.3333"
+      ],
+      "field_types": [
+        "percentage"
+      ]
+    }
+  ]
+}
