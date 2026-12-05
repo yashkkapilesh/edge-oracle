@@ -19,6 +19,7 @@ from edge_oracle.models import CATEGORY_ORDER, Report, Story
 from edge_oracle.packs import PackError, load_packs
 from edge_oracle.render import OUT_FILES, RENDERERS
 from edge_oracle.render.data import to_csv
+from edge_oracle.render.terminal import summary, supports_unicode, use_color
 
 EXIT_OK, EXIT_GATE, EXIT_USAGE = 0, 1, 2
 
@@ -179,10 +180,8 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write(_stdout(reports, args.format))
 
     if not args.quiet:
-        for r in reports:
-            s = r.stats
-            cov = f", {s['covered']} already covered" if r.feature_file else ""
-            print(f"edge-oracle: {r.model.title[:60]}: you forgot {s['forgotten']} edge cases ({s['high']} high risk{cov})", file=sys.stderr)
+        color = use_color(sys.stderr)
+        sys.stderr.write("\n" + "\n".join(summary(r, color, supports_unicode(sys.stderr)) for r in reports))
     if args.max_forgotten is not None and any(r.stats["forgotten_total"] > args.max_forgotten for r in reports):
         return EXIT_GATE
     return EXIT_OK

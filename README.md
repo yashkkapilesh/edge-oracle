@@ -1,16 +1,17 @@
 # edge-oracle
 
-**The unhappy-path generator: you forgot 23 edge cases.** Paste a user story, get the ranked edge cases your PM, BA or QA team missed, built from a **state x permission x data-boundary matrix** and exported as a checklist, Gherkin `.feature`, CSV, HTML report and share card.
+Turns a user story into the ranked edge cases your PM, BA or QA team forgot, built from a state x permission x data-boundary matrix and exported as a checklist, Gherkin `.feature`, CSV, HTML report and share card.
+
+![You forgot 68 edge cases: share card with the likelihood by impact risk matrix](examples/output/checkout-coupon/card.svg)
 
 [![CI](https://github.com/yashkkapilesh/edge-oracle/actions/workflows/ci.yml/badge.svg)](https://github.com/yashkkapilesh/edge-oracle/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![edge cases: 68 forgotten](https://img.shields.io/badge/edge%20cases-68%20forgotten-orange)](examples/output/checkout-coupon/report.html)
+[![edge cases: 68 forgotten](https://img.shields.io/badge/edge%20cases-68%20forgotten-ffcc00)](examples/output/checkout-coupon/report.html)
 
-<!-- Demo GIF: record with `vhs docs/demo.tape` (https://github.com/charmbracelet/vhs) -->
-![edge-oracle demo](docs/demo.gif)
+The HTML report ([`examples/output/checkout-coupon/report.html`](examples/output/checkout-coupon/report.html)) opens with the finding, the risk matrix and the categories, then the product decisions, the role x state grid, the field x boundary grid and every case:
 
-![You forgot 68 edge cases share card](examples/output/checkout-coupon/card.svg)
+![edge-oracle HTML report: caution-yellow header with the finding, risk matrix and categories](docs/report.png)
 
 ## What's New
 
@@ -51,32 +52,51 @@ edge-oracle story.md --max 23 --format gherkin > edge-cases.feature
 
 ## Sample output
 
-Real output of `edge-oracle --demo --max 5` (the bundled story plus a 6-scenario `.feature` file):
+Real output of `edge-oracle --demo --max 5` (the bundled story plus a 6-scenario `.feature` file). The summary goes to stderr:
+
+```text
+Apply a coupon code at checkout
+You forgot 5 edge cases
+5 high   0 medium   0 low risk   2 decisions   6 already covered
+Top 5 of 68 shown.
+
+  Likelihood    Minor Moderate   Severe  Inputs & data boundaries   3 ██████████
+  Likely            .        .        5  Business rules             2 ███████
+  Possible          .        .        .
+  Unlikely          .        .        .
+                                 Impact
+```
+
+The Markdown checklist goes to stdout, ready to paste into a GitHub issue or Jira ticket (excerpt):
 
 ```markdown
-# You forgot 5 edge cases: Apply a coupon code at checkout
+# You forgot 5 edge cases
 
-> 5 high, 0 medium, 0 low risk; 6 already covered by checkout-coupon.feature; top 5 of 68 shown.
+**Apply a coupon code at checkout**. 68 of the 74 edge cases checked for this story are not covered by checkout-coupon.feature. Showing the top 5 by risk.
 
-### Inputs & data boundaries (3)
+| High risk | Medium | Low | Product decisions | Role x state cells open | Already covered |
+|---:|---:|---:|---:|---:|---:|
+| **5** | 0 | 0 | 2 | 8 | 6 |
 
-- [ ] **HIGH** `EO-001` Coupon code does not exist, belongs to someone else, or is malformed
-  - Given the shopper is on the apply coupon code screen; when the shopper enters <value> as the coupon code and submits; then a generic 'not found / not valid' message is shown without revealing other accounts' data.
-  - Examples: `a value that does not exist`, `a value from another account or tenant`, `a lower/upper-case variant`, `a value with surrounding spaces`
-- [ ] **HIGH** `EO-002` Rounding of amount across discounts, tax and currencies
-- [ ] **HIGH** `EO-003` Rounding of order total across discounts, tax and currencies
+## Where the risk sits
 
-### Business rules (2)
+| Likelihood \ impact | Minor | Moderate | Severe |
+|---|---:|---:|---:|
+| **Likely** | · | · | **5** |
+| **Possible** | · | · | · |
+| **Unlikely** | · | · | · |
 
-- [ ] **HIGH** `EO-004` Cart changes after the coupon is applied
-- [ ] **HIGH** `EO-005` Coupon on ineligible items or below the minimum order
+## Edge-case checklist
 
-## Already covered by checkout-coupon.feature (6)
+### Inputs & data boundaries (3, 3 high)
 
-- [x] `EO-006` Payment is declined or 3-D Secure is abandoned ← checkout-coupon.feature:24 Payment declined keeps the coupon unused
-- [x] `EO-007` Double-click or double-submit when trying to apply the coupon code ← checkout-coupon.feature:29 Double click on Pay
+- [ ] **High** Coupon code does not exist, belongs to someone else, or is malformed `EO-001`
+  - _Given_ the shopper is on the apply coupon code screen; _when_ the shopper enters &lt;value&gt; as the coupon code and submits; _then_ a generic 'not found / not valid' message is shown without revealing other accounts' data.
+  - Try: `a value that does not exist`, `a value from another account or tenant`, `a lower/upper-case variant`, `a value with surrounding spaces`
 ...
 ```
+
+`--format comment` gives the compact version used by the GitHub Action: the finding, the risk matrix, the top 10 cases and the rest folded under `<details>`.
 
 With `--code examples/code`, the scanner reads the sample app's enums, roles and validation limits, and finds that the story says the coupon code is up to 20 characters while `web/checkout.ts` says 16. That conflict ranks first:
 
@@ -124,7 +144,7 @@ Modifiers: `money`-tagged cases in payment stories get +1 impact; boundary cases
 | Security & privacy | PII in logs/URLs, audit trail, enumeration, erasure, CSRF/replay |
 | Localization & accessibility | locale formats, translation length/RTL, screen reader, keyboard-only, zoom, colour-only status |
 
-The **permission x state matrix** in every report lists each role (plus anonymous) against each state with `decide`, `allow?` or `deny`, so the PM can answer "Can a viewer apply the coupon when it is archived?" before development starts.
+The **permission x state grid** in every report lists each role (plus anonymous) against each state as Decide, Allow? or Deny, so the PM can answer "Can a viewer apply the coupon when it is archived?" before development starts. The **field x boundary grid** shows, per data field, which boundary classes (empty, length, format, unicode, injection, range, precision, time, file) have open cases, shaded by their highest risk.
 
 ## CLI reference
 
@@ -193,7 +213,7 @@ Chat tools give a different list every time, can't tell you what your existing t
 - **Nothing leaves your machine by default.** No telemetry, no login, no network calls.
 - `--llm` is opt-in. It sends **only the story text** (truncated to 12,000 characters) and the titles of the generated cases to the provider you configured. No code, no `.feature` content, no file paths. The CLI prints exactly this to stderr before sending.
 - API keys are read from environment variables only and never written to disk or logs. Remote providers must use HTTPS; requests time out after 60 s.
-- Reports are self-contained files (HTML with a strict CSP and no JavaScript). The badge snippet points to shields.io only when someone renders it.
+- Reports are self-contained files (HTML with a strict CSP, embedded fonts and no JavaScript). The badge snippet points to shields.io only when someone renders it.
 
 ## Configuration
 
@@ -218,6 +238,8 @@ Custom patterns: `--packs ./my-packs/` (JSON, same format as the built-ins). Pac
 
 New patterns from real incidents are the best contribution, and they are just JSON. See [CONTRIBUTING.md](CONTRIBUTING.md) for the pack format, then open a PR or a [new pattern issue](.github/ISSUE_TEMPLATE/new_pattern.yml). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security reports: [SECURITY.md](SECURITY.md).
 
+After changing a renderer, run `make examples` (CI checks the committed outputs are reproducible). A terminal demo can be recorded with [vhs](https://github.com/charmbracelet/vhs) from [`docs/demo.tape`](docs/demo.tape).
+
 ## Part of the PM tools family
 
 Local-first, deterministic, free tools for product people:
@@ -238,3 +260,5 @@ If edge-oracle caught something before QA did, a star helps other teams find it.
 ## License
 
 [MIT](LICENSE) © 2026 yashkkapilesh
+
+Reports and cards embed two fonts under the SIL Open Font License 1.1: Schibsted Grotesk ([licence](src/edge_oracle/assets/fonts/OFL-SchibstedGrotesk.txt)) and JetBrains Mono ([licence](src/edge_oracle/assets/fonts/OFL-JetBrainsMono.txt)).

@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- New visual design for every surface: caution-yellow hazard header, likelihood x impact risk matrix as the main picture, readable permission x state and field x boundary grids, light and dark mode in the HTML report.
+- Share card redrawn around the risk matrix; badge colour is now caution yellow.
+- Markdown checklist and issue comment lead with the finding and the risk matrix; risk words in sentence case.
+- Terminal summary on stderr: bold finding, aligned figures, risk matrix and top categories in 80 columns; respects `NO_COLOR`.
+- Reports and cards embed Schibsted Grotesk and JetBrains Mono (SIL OFL 1.1).
+
 ## [0.1.0] - 2026-12-05
 
 ### Added
