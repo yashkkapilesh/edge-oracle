@@ -23,6 +23,7 @@ from edge_oracle.render.theme import (
     font_face_css,
     risk_grid,
 )
+from .presentation import enhance_report
 
 CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
 
@@ -467,6 +468,7 @@ def _share(report: Report) -> str:
 </section>"""
 
 
+@enhance_report
 def to_html(report: Report) -> str:
     m = report.model
     return f"""<!DOCTYPE html>
